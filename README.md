@@ -9,10 +9,11 @@ Complete pipeline for analyzing ball mill point cloud scans with E57 support, no
 This system processes 3D point cloud scans of ball mills through a multi-stage pipeline:
 
 1. **E57 → PLY Conversion** - Converts E57 format to PLY (if needed)
-2. **Noise Removal** - Removes outliers and external structures
-3. **Alignment** - Aligns scan to reference mill using ICP
-4. **Analysis** - Calculates geometry and generates ML predictions
-5. **Report Generation** - Creates visual reports with downloadable results
+2. **Geometry Classification** - Checks the geometry and applies noise removal based on that
+3. **Noise Removal** - Removes outliers and external structures
+4. **Alignment** - Aligns scan to reference mill using ICP
+5. **Analysis** - Calculates geometry and generates ML predictions
+6. **Report Generation** - Creates visual reports with downloadable results
 
 ---
 
@@ -24,10 +25,13 @@ This system processes 3D point cloud scans of ball mills through a multi-stage p
 ball_mill_app/
 ├── app.py                     # Flask web server
 ├── e57_converter.py           # E57 to PLY converter
+├── geometry_classifier.py     # Geometry Classifier
 ├── noise_removal.py           # Noise removal processor
+├── ball_noise_removal.py      # Special Noise removal processor for Ball mills
 ├── align.py                   # Point cloud alignment
 ├── integ.py                   # Analysis and ML prediction
 ├── requirements.txt           # Python dependencies
+├── features_db.json           # Features of the existing scans 
 ├── templates/
 │   ├── login.html            # Login page
 │   ├── signup.html           # Sign up page
@@ -83,6 +87,7 @@ Access at: `http://localhost:5000`
 - **Input**: Raw PLY file (or converted from E57)
 - **Output**: `outputs/<job_id>/<filename>_noise_removed.ply`
 - **Process**:
+  - Checks the type of mill 
   - Voxel downsampling (targets 10-12M points)
   - Statistical outlier removal (protects interior)
   - DBSCAN clustering (keeps significant clusters)
